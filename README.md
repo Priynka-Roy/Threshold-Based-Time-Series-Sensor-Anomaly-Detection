@@ -1,6 +1,6 @@
 Threshold Based Time Series Sensor Data Anomalies
 
-![Anomaly dashboard](dashboard.png)
+![Anomaly dashboard](reports/dashboard.png)
 
 # Overview
 
