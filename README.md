@@ -1,162 +1,154 @@
-Threshold Based Time Series Sensor Data Anomalies
+# Threshold-Based Time Series Sensor Data Anomalies
 
 ![Anomaly dashboard](reports/dashboard.png)
 
-# Overview
+## Overview
 
-This project demonstrates unsupervised, statistical anomaly detection on raw time-series sensor data, without using machine learning or labeled examples.
+This project demonstrates **unsupervised, statistical anomaly detection** on raw time-series sensor data, without using machine learning or labeled examples. The goal is to replicate how real-world monitoring systems operate when:
 
-The goal is to replicate how real-world monitoring systems operate when:
-
-labeled anomalies are unavailable,
-
-models cannot be trained or maintained,
-
-explainability and robustness are critical.
+- Labeled anomalies are unavailable  
+- Models cannot be trained or maintained  
+- Explainability and robustness are critical  
 
 Using only robust statistics and domain-aware rules, the system detects, classifies, and visualizes multiple types of anomalies over time.
 
-# Key Features
+---
 
-No machine learning, no training phase
+## Key Features
 
-Works directly on raw time-series sensor signals
+- No machine learning, no training phase  
+- Works directly on raw time-series sensor signals  
+- Detects multiple anomaly types (not just spikes)  
+- Context-aware baselines:
+  - Time of day  
+  - Weekend vs weekday  
+  - Temperature regimes  
+- Clear reason codes for each anomaly  
+- Monitoring-style dashboard visualization  
+- Exportable anomaly table for downstream use  
 
-Detects multiple anomaly types, not just spikes
+---
 
-Context-aware baselines (time-of-day, weekend, temperature)
+## Dataset
 
-Clear reason codes for each anomaly
+**Metro Interstate Traffic Volume Dataset**
 
-Monitoring-style dashboard visualization
+- Hourly traffic volume measurements with associated weather data  
+- Timestamped sensor-like signal (`traffic_volume`)  
+- Environmental context:
+  - Temperature  
+  - Rain  
+  - Snow  
+  - Cloud coverage  
+- Long historical span with seasonality and regime changes  
 
-Exportable anomaly table for downstream use
+This dataset is treated as **raw telemetry**, similar to industrial sensor streams.
 
-# Dataset
+---
 
-Metro Interstate Traffic Volume Dataset
-Hourly traffic volume measurements with associated weather data.
+## Anomaly Types Detected
 
-Timestamped sensor-like signal (traffic_volume)
-
-Environmental context (temperature, rain, snow, clouds)
-
-Long historical span with seasonality and regime changes
-
-This dataset is treated as raw telemetry, similar to industrial sensor streams.
-
-# Anomaly Types Detected
-1. Point Anomalies (Spikes / Drops)
+### 1. Point Anomalies (Spikes / Drops)
 
 Detects sudden, isolated deviations using:
 
-rolling median baseline
+- Rolling median baseline  
+- Robust MAD-based residual z-score  
 
-robust MAD-based residual z-score
+**Typical causes:**
 
-Typical causes:
+- Sensor glitches  
+- Abrupt traffic disruptions  
+- Data ingestion errors  
 
-sensor glitches
+---
 
-abrupt traffic disruptions
-
-data ingestion errors
-
-2. Level Shift Anomalies
+### 2. Level Shift Anomalies
 
 Detects sustained changes in the mean level of the signal using:
 
-rolling mean comparison
+- Rolling mean comparison  
+- Persistence requirements to avoid false positives  
 
-persistence requirements to avoid false positives
+**Typical causes:**
 
-Typical causes:
+- Structural changes in system behavior  
+- Long-term operational changes  
 
-structural changes in system behavior
+---
 
-long-term operational changes
-
-3. Variance Anomalies
+### 3. Variance Anomalies
 
 Detects periods of abnormally high volatility using:
 
-rolling standard deviation
+- Rolling standard deviation  
+- Robust z-scoring  
 
-robust z-scoring
+**Typical causes:**
 
-Typical causes:
+- Unstable operating conditions  
+- Degraded or noisy sensors  
 
-unstable operating conditions
+---
 
-degraded or noisy sensors
-
-4. Contextual Anomalies
+### 4. Contextual Anomalies
 
 Detects deviations relative to operating context, using:
 
-hour of day
-
-weekday vs weekend
-
-temperature regime
+- Hour of day  
+- Weekday vs weekend  
+- Temperature regime  
 
 Each context has its own robust baseline (median) and variability (MAD).
 
-# Typical causes:
+**Typical causes:**
 
-abnormal behavior under otherwise normal conditions
+- Abnormal behavior under otherwise normal conditions  
+- Context-specific failures  
 
-context-specific failures
+---
 
-Combined Anomaly Logic
+## Combined Anomaly Logic
 
 All anomaly signals are combined into a single monitoring score:
 
-Combined score = maximum of all anomaly scores
-
-Anomaly flag = any method triggers
-
-Anomaly type = method with strongest evidence
+- **Combined score:** maximum of all anomaly scores  
+- **Anomaly flag:** any method triggers  
+- **Anomaly type:** method with strongest evidence  
 
 This ensures:
 
-high sensitivity to critical events
+- High sensitivity to critical events  
+- Interpretable reason codes  
+- No black-box decisions  
 
-interpretable reason codes
+---
 
-no black-box decisions
+## Monitoring Dashboard
 
-# Monitoring Dashboard
+The final output is a **three-panel monitoring dashboard**:
 
-The final output is a three-panel monitoring dashboard:
+1. **Raw Signal + Baselines**
+   - Rolling median baseline  
+   - Context-aware median baseline  
+   - Detected anomalies highlighted in red  
 
-Raw signal + baselines
+2. **Combined Anomaly Score**
+   - Reference threshold shown  
+   - Useful for alert tuning  
 
-Rolling median baseline
+3. **Anomaly Type Timeline**
+   - Point spike/drop  
+   - Level shift  
+   - Variance spike  
+   - Context outlier  
 
-Context-aware median baseline
+A sample dashboard image is saved in the `reports/` directory.
 
-Detected anomalies highlighted in red
+---
 
-Combined anomaly score
+## Project Structure
 
-Reference threshold shown
-
-Useful for alert tuning
-
-Anomaly type timeline
-
-Point spike/drop
-
-Level shift
-
-Variance spike
-
-Context outlier
-
-A sample dashboard image is saved in the reports/ directory.
-
-# Project Structure
 Time Series Anomalies/
 ├── data/
 │   ├── Metro_Interstate_Traffic_Volume.csv
@@ -172,85 +164,80 @@ Time Series Anomalies/
 │   └── combined_anomaly_dashboard_2016-01-01_2016-01-15.png
 └── README.md
 
-# How to Run
+## How to Run
 
-Clone the repository
+1. Clone the repository
+2. Install dependencies: pip install pandas numpy matplotlib
+3. Run notebooks in order:
+    -exploration.ipynb
 
-Install dependencies:
+    -point_anomalies.ipynb
 
-pip install pandas numpy matplotlib
+    -level_shifts.ipynb
 
+    -variance_anomalies.ipynb
 
-Run notebooks in order:
+    -contextual_analysis.ipynb
 
-exploration.ipynb
+    -combined_dashboard.ipynb
 
-point_anomalies.ipynb
+## Why No Machine Learning?
 
-level_shifts.ipynb
+-This design choice is intentional.
 
-variance_anomalies.ipynb
+-In many production environments:
 
-contextual_analysis.ipynb
+    -Labeled anomaly data does not exist
 
-combined_dashboard.ipynb
+    -Models drift and require retraining
 
-All results are reproducible.
+    -Explainability is mandatory
 
-# Why No Machine Learning?
+    -Monitoring must be stable and auditable
 
-This design choice is intentional.
+-Statistical methods are often:
 
-In many production environments:
+    -Easier to deploy
 
-labeled anomaly data does not exist,
+    -Easier to explain
 
-models drift and require retraining,
+    -More robust under data drift
 
-explainability is mandatory,
+-This project reflects those constraints.
 
-monitoring must be stable and auditable.
+## Limitations
 
-Statistical methods are often:
+-Thresholds are rule-based and require tuning
 
-easier to deploy,
+-Contextual grouping may become sparse in rare conditions
 
-easier to explain,
+-Complex non-linear dependencies are not modeled
 
-more robust under data drift.
+-These trade-offs are explicitly accepted in favor of transparency and reliability.
 
-This project reflects those constraints.
+## Possible Extensions
 
-# Limitations
+-Adaptive thresholds per context
 
-Thresholds are rule-based and require tuning
+-Streaming / real-time implementation
 
-Contextual grouping may become sparse in rare conditions
+-Alert aggregation and severity scoring
 
-Complex non-linear dependencies are not modeled
+-Comparison with ML-based approaches:
 
-These trade-offs are explicitly accepted in favor of transparency and reliability.
+    -Isolation Forest
 
-# Possible Extensions
+    -Autoencoders
 
-Adaptive thresholds per context
+## Author Notes
 
-Streaming / real-time implementation
+This project is designed as a monitoring system prototype, not a Kaggle-style model. It emphasizes:
 
-Alert aggregation and severity scoring
+-Signal understanding
 
-Comparison with ML-based approaches (Isolation Forest, Autoencoders)
+-Statistical robustness
 
-# Author Notes
+-Explainable decisions
 
-This project is designed as a monitoring system prototype, not a Kaggle-style model.
+-Production-oriented thinking
 
-It emphasizes:
-
-signal understanding,
-
-statistical robustness,
-
-explainable decisions,
-
-production-oriented thinking.
